@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MKKS Bacan & Bacan Selatan</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between">
+
+    <!-- Navigation Bar -->
+    <nav class="bg-gradient-to-r from-blue-700 via-indigo-700 to-indigo-800 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-white text-indigo-700 p-2 rounded-lg shadow-inner">
+                        <i class="fa-solid fa-graduation-cap text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="font-extrabold text-lg sm:text-xl tracking-tight block">MKKS BACAN</span>
+                        <span class="text-xs text-indigo-200 block -mt-1">& Bacan Selatan</span>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <!-- Current User Indicator -->
+                    <span id="userBadge" class="hidden sm:inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-indigo-600/50 border border-indigo-400 text-indigo-100 mr-2">
+                        <i class="fa-solid fa-user-circle mr-1.5"></i>
+                        <span id="userBadgeId">Memuat...</span>
+                    </span>
+                    <!-- Role Switcher Button -->
+                    <button id="btnSwitchRole" class="bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-lg text-sm font-semibold transition flex items-center gap-1.5 border border-white/20">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>Ganti Akses</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Custom Toast Notification System -->
+    <div id="toastContainer" class="fixed top-5 right-5 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- SCREEN 1: Role Selection & Admin Passcode -->
+        <section id="screenRole" class="max-w-md mx-auto my-12 transition-all duration-300">
+            <div class="glass-card rounded-2xl shadow-xl border border-slate-200/80 p-8">
+                <div class="text-center mb-8">
+                    <div class="w-16 h-16 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fa-solid fa-users-gear text-2xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-800">Pilih Akses Masuk</h2>
+                    <p class="text-sm text-slate-500 mt-2">Silakan pilih peran Anda untuk melanjutkan ke sistem form MKKS</p>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- Headmaster Option -->
+                    <button id="btnRoleKepsek" class="w-full p-4 text-left border-2 border-slate-200 rounded-xl hover:border-indigo-500 hover:bg-indigo-50/50 transition duration-200 flex items-center justify-between group">
+                        <div class="flex items-center space-x-4">
+                            <div class="p-3 bg-indigo-100 text-indigo-700 rounded-lg group-hover:bg-indigo-200 transition">
+                                <i class="fa-solid fa-user-tie text-xl"></i>
+                            </div>
+                            <div>
+                                <span class="block font-bold text-slate-700">Kepala Sekolah</span>
+                                <span class="text-xs text-slate-500">Mengisi dan memperbarui formulir pendataan</span>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-slate-400 group-hover:text-indigo-500 transition"></i>
+                    </button>
+
+                    <!-- Admin Option -->
+                    <button id="btnRoleAdmin" class="w-full p-4 text-left border-2 border-slate-200 rounded-xl hover:border-indigo-500 hover:bg-indigo-50/50 transition duration-200 flex items-center justify-between group">
+                        <div class="flex items-center space-x-4">
+                            <div class="p-3 bg-emerald-100 text-emerald-700 rounded-lg group-hover:bg-emerald-200 transition">
+                                <i class="fa-solid fa-user-shield text-xl"></i>
+                            </div>
+                            <div>
+                                <span class="block font-bold text-slate-700">Administrator</span>
+                                <span class="text-xs text-slate-500">Monitor data, kelola form, dan ekspor CSV</span>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-slate-400 group-hover:text-emerald-500 transition"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Admin Passcode Modal (Hidden by default) -->
+            <div id="adminPinModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+                <div class="bg-white rounded-2xl shadow-2xl border border-slate-100 max-w-sm w-full p-6 animate-scale-up">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-bold text-slate-800">Verifikasi Admin</h3>
+                        <button onclick="toggleAdminModal(false)" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-times"></i></button>
+                    </div>
+                    <p class="text-sm text-slate-500 mb-4">Masukkan PIN Admin untuk memverifikasi hak akses. <br><span class="text-xs font-semibold text-indigo-600">(Gunakan kode: admin123)</span></p>
+                    <div class="space-y-4">
+                        <div>
+                            <label for="adminPin" class="sr-only">PIN Admin</label>
+                            <input type="password" id="adminPin" placeholder="Masukkan PIN" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none text-center tracking-widest text-lg font-bold">
+                        </div>
+                        <button id="btnSubmitPin" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl transition duration-150 shadow-md">
+                            Verifikasi & Masuk
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCREEN 2: Headmaster Form Submission -->
+        <section id="screenKepsek" class="hidden max-w-2xl mx-auto transition-all duration-300">
+            <div class="glass-card rounded-2xl shadow-xl border border-slate-200/80 overflow-hidden mb-6">
+                <!-- Header Banner -->
+                <div class="bg-gradient-to-r from-blue-600 to-indigo-600 px-8 py-6 text-white">
+                    <h2 class="text-xl sm:text-2xl font-bold">Formulir Pendataan Anggota MKKS</h2>
+                    <p class="text-xs sm:text-sm text-indigo-100 mt-1">Lengkapi informasi kepala sekolah dan instansi di bawah ini secara benar.</p>
+                </div>
+
+                <!-- Form Body -->
+                <form id="mkksForm" class="p-8 space-y-6">
+                    <!-- Row 1: Nama Kepala Sekolah -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2" for="headmasterName">
+                            Nama Kepala Sekolah <span class="text-rose-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                                <i class="fa-solid fa-user-tie"></i>
+                            </span>
+                            <input type="text" id="headmasterName" required placeholder="Contoh: Drs. Ahmad Yani, M.Pd" class="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none transition text-sm">
+                        </div>
+                    </div>
+
+                    <!-- Row 2: NIP -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2" for="headmasterNip">
+                            NIP (Nomor Induk Pegawai) <span class="text-rose-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                                <i class="fa-solid fa-id-card"></i>
+                            </span>
+                            <input type="text" id="headmasterNip" required placeholder="Masukkan NIP atau '-' jika non-PNS" class="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none transition text-sm">
+                        </div>
+                    </div>
+
+                    <!-- Row 3: Nama Sekolah & Kecamatan -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2" for="schoolName">
+                                Nama Sekolah <span class="text-rose-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                                    <i class="fa-solid fa-school"></i>
+                                </span>
+                                <input type="text" id="schoolName" required placeholder="Contoh: SMAN 1 Halmahera Selatan" class="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none transition text-sm">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2" for="schoolDistrict">
+                                Wilayah Kecamatan <span class="text-rose-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                                    <i class="fa-solid fa-map-location-dot"></i>
+                                </span>
+                                <select id="schoolDistrict" required class="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none transition text-sm bg-white appearance-none">
+                                    <option value="" disabled selected>Pilih Kecamatan</option>
+                                    <option value="Bacan">Bacan</option>
+                                    <option value="Bacan Selatan">Bacan Selatan</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="pt-4">
+                        <button type="submit" id="btnSubmitForm" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold py-3 px-6 rounded-xl transition duration-150 shadow-lg flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span>Kirim Form Isian</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- SCREEN 3: Admin Dashboard -->
+        <section id="screenAdmin" class="hidden space-y-6 transition-all duration-300">
+            <!-- Overview Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Card 1: Total Data -->
+                <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-200/60 flex items-center justify-between">
+                    <div>
+                        <span class="block text-sm font-medium text-slate-500">Total Isian Masuk</span>
+                        <span id="statTotal" class="block text-3xl font-bold text-indigo-700 mt-1">0</span>
+                    </div>
+                    <div class="p-3 bg-indigo-50 text-indigo-600 rounded-xl">
+                        <i class="fa-solid fa-file-invoice text-2xl"></i>
+                    </div>
+                </div>
+
+                <!-- Card 2: Bacan -->
+                <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-200/60 flex items-center justify-between">
+                    <div>
+                        <span class="block text-sm font-medium text-slate-500">Kecamatan Bacan</span>
+                        <span id="statBacan" class="block text-3xl font-bold text-emerald-600 mt-1">0</span>
+                    </div>
+                    <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl">
+                        <i class="fa-solid fa-location-arrow text-2xl"></i>
+                    </div>
+                </div>
+
+                <!-- Card 3: Bacan Selatan -->
+                <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-200/60 flex items-center justify-between">
+                    <div>
+                        <span class="block text-sm font-medium text-slate-500">Kecamatan Bacan Selatan</span>
+                        <span id="statBacanSelatan" class="block text-3xl font-bold text-blue-600 mt-1">0</span>
+                    </div>
+                    <div class="p-3 bg-blue-50 text-blue-600 rounded-xl">
+                        <i class="fa-solid fa-location-crosshairs text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table & Search Options -->
+            <div class="bg-white rounded-2xl shadow-md border border-slate-200/60 overflow-hidden">
+                <div class="p-6 border-b border-slate-100 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800">Daftar Pengisian MKKS</h3>
+                        <p class="text-xs text-slate-500">Hasil pendataan real-time dari sekolah wilayah Bacan dan Bacan Selatan.</p>
+                    </div>
+
+                    <!-- Search and Export Controls -->
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <div class="relative max-w-xs">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                                <i class="fa-solid fa-magnifying-glass text-sm"></i>
+                            </span>
+                            <input type="text" id="adminSearch" placeholder="Cari nama, NIP, sekolah..." class="w-full pl-9 pr-4 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        </div>
+
+                        <!-- CSV Export Button -->
+                        <button id="btnExportCsv" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2 rounded-xl text-sm transition duration-150 flex items-center justify-center gap-1.5 shadow">
+                            <i class="fa-solid fa-file-csv text-lg"></i>
+                            <span>Download CSV</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Table Content Container (Responsive) -->
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-slate-100 text-left">
+                        <thead class="bg-slate-50/70 text-slate-500 uppercase tracking-wider text-xs">
+                            <tr>
+                                <th class="px-6 py-3.5 font-bold">No.</th>
+                                <th class="px-6 py-3.5 font-bold">Kepala Sekolah / NIP</th>
+                                <th class="px-6 py-3.5 font-bold">Nama Sekolah</th>
+                                <th class="px-6 py-3.5 font-bold">Kecamatan</th>
+                                <th class="px-6 py-3.5 font-bold">Waktu Pengisian</th>
+                                <th class="px-6 py-3.5 font-bold text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminTableBody" class="divide-y divide-slate-100 text-sm text-slate-600">
+                            <!-- JS populated rows -->
+                            <tr>
+                                <td colspan="6" class="text-center py-12 text-slate-400">
+                                    <div class="flex flex-col items-center justify-center space-y-2">
+                                        <i class="fa-solid fa-folder-open text-3xl"></i>
+                                        <span>Memuat data form...</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4">
+            <p>&copy; 2026 MKKS Bacan & Bacan Selatan. All Rights Reserved.</p>
+            <p class="mt-1">Didesain untuk pendataan instansi secara real-time dan aman.</p>
+        </div>
+    </footer>
+
+    <!-- Firebase Configuration & Setup Modules -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, collection, query, onSnapshot, addDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Fallback for standalone demo mode or fallback variables
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'mkks-bacan-app';
+        let firebaseConfig;
+        
+        try {
+            firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
+                apiKey: "demo-api-key",
+                authDomain: "demo-auth.firebaseapp.com",
+                projectId: "demo-project",
+                storageBucket: "demo.appspot.com",
+                messagingSenderId: "12345",
+                appId: "1:12345:web:12345"
+            };
+        } catch(e) {
+            console.warn("Konfigurasi firebase tidak terdefinisi, menggunakan fallback demo.");
+            firebaseConfig = {};
+        }
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        // Local States
+        let currentRole = null; // 'kepsek' or 'admin'
+        let currentUser = null;
+        let submissionsList = [];
+
+        // UI references
+        const screenRole = document.getElementById('screenRole');
+        const screenKepsek = document.getElementById('screenKepsek');
+        const screenAdmin = document.getElementById('screenAdmin');
+        const btnRoleKepsek = document.getElementById('btnRoleKepsek');
+        const btnRoleAdmin = document.getElementById('btnRoleAdmin');
+        const btnSwitchRole = document.getElementById('btnSwitchRole');
+        const adminPinModal = document.getElementById('adminPinModal');
+        const btnSubmitPin = document.getElementById('btnSubmitPin');
+        const adminPinInput = document.getElementById('adminPin');
+        const mkksForm = document.getElementById('mkksForm');
+        const btnSubmitForm = document.getElementById('btnSubmitForm');
+        const userBadge = document.getElementById('userBadge');
+        const userBadgeId = document.getElementById('userBadgeId');
+
+        const statTotal = document.getElementById('statTotal');
+        const statBacan = document.getElementById('statBacan');
+        const statBacanSelatan = document.getElementById('statBacanSelatan');
+        const adminTableBody = document.getElementById('adminTableBody');
+        const adminSearch = document.getElementById('adminSearch');
+        const btnExportCsv = document.getElementById('btnExportCsv');
+
+        // Pin configuration
+        const ADMIN_PIN = "admin123";
+
+        // Utility: Show Custom Toast Notification (replacing alert)
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            
+            let bgClass = "bg-white text-slate-800 border-slate-100";
+            let iconClass = "fa-circle-info text-blue-500";
+            
+            if (type === 'success') {
+                bgClass = "bg-emerald-50 text-emerald-800 border-emerald-100";
+                iconClass = "fa-circle-check text-emerald-500";
+            } else if (type === 'error') {
+                bgClass = "bg-rose-50 text-rose-800 border-rose-100";
+                iconClass = "fa-triangle-exclamation text-rose-500";
+            } else if (type === 'warning') {
+                bgClass = "bg-amber-50 text-amber-800 border-amber-100";
+                iconClass = "fa-circle-exclamation text-amber-500";
+            }
+
+            toast.className = `flex items-start gap-3 p-4 rounded-xl border shadow-lg ${bgClass} pointer-events-auto transition-all duration-300 translate-x-12 opacity-0`;
+            toast.innerHTML = `
+                <div class="flex-shrink-0 mt-0.5">
+                    <i class="fa-solid ${iconClass} text-lg"></i>
+                </div>
+                <div class="flex-grow">
+                    <p class="text-sm font-semibold">${message}</p>
+                </div>
+                <button class="flex-shrink-0 text-slate-400 hover:text-slate-600 ml-1">
+                    <i class="fa-solid fa-times text-sm"></i>
+                </button>
+            `;
+
+            // Close button listener
+            toast.querySelector('button').addEventListener('click', () => {
+                toast.classList.add('opacity-0', 'translate-x-12');
+                setTimeout(() => toast.remove(), 300);
+            });
+
+            container.appendChild(toast);
+            
+            // Trigger animation
+            setTimeout(() => {
+                toast.classList.remove('opacity-0', 'translate-x-12');
+            }, 50);
+
+            // Auto dismiss after 4 seconds
+            setTimeout(() => {
+                if (toast.parentNode) {
+                    toast.classList.add('opacity-0', 'translate-x-12');
+                    setTimeout(() => toast.remove(), 300);
+                }
+            }, 4500);
+        }
+
+        // Authenticate anonymously or via custom token prior to running any query
+        async function handleAuthentication() {
+            try {
+                let credential;
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    credential = await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    credential = await signInAnonymously(auth);
+                }
+                currentUser = credential.user;
+                userBadgeId.textContent = `Anon-${currentUser.uid.substring(0, 6)}`;
+                userBadge.classList.remove('hidden');
+                
+                // Once authenticated, subscribe to Firestore real-time updates
+                listenToSubmissions();
+            } catch (error) {
+                console.error("Auth error: ", error);
+                showToast("Terjadi kendala saat menghubungkan ke sistem keamanan database.", "error");
+            }
+        }
+
+        // Firestore subscription (Strict Rule Path and simple queries only)
+        function listenToSubmissions() {
+            if (!currentUser) return;
+            
+            // Path strict: /artifacts/{appId}/public/data/submissions
+            const submissionsCollection = collection(db, 'artifacts', appId, 'public', 'data', 'submissions');
+            
+            // Simple query only (RULE 2: fetch all, filter in JS)
+            onSnapshot(submissionsCollection, (snapshot) => {
+                submissionsList = [];
+                snapshot.forEach((doc) => {
+                    submissionsList.push({
+                        id: doc.id,
+                        ...doc.data()
+                    });
+                });
+                
+                // Sort submissions list in JS memory (by timestamp descending)
+                submissionsList.sort((a, b) => {
+                    const timeA = a.timestamp ? a.timestamp.seconds : 0;
+                    const timeB = b.timestamp ? b.timestamp.seconds : 0;
+                    return timeB - timeA;
+                });
+
+                updateAdminDashboard();
+            }, (error) => {
+                console.error("Firestore loading error: ", error);
+                showToast("Gagal menyinkronkan data dari database.", "error");
+            });
+        }
+
+        // Toggle Screens
+        function showScreen(role) {
+            currentRole = role;
+            screenRole.classList.add('hidden');
+            screenKepsek.classList.add('hidden');
+            screenAdmin.classList.add('hidden');
+
+            if (role === 'kepsek') {
+                screenKepsek.classList.remove('hidden');
+            } else if (role === 'admin') {
+                screenAdmin.classList.remove('hidden');
+            } else {
+                screenRole.classList.remove('hidden');
+            }
+        }
+
+        // Role select actions
+        btnRoleKepsek.addEventListener('click', () => {
+            showScreen('kepsek');
+            showToast("Anda masuk sebagai Kepala Sekolah. Silakan isi form.", "success");
+        });
+
+        btnRoleAdmin.addEventListener('click', () => {
+            toggleAdminModal(true);
+        });
+
+        btnSwitchRole.addEventListener('click', () => {
+            showScreen(null);
+        });
+
+        // Admin PIN Verification Modal
+        window.toggleAdminModal = function(show) {
+            if (show) {
+                adminPinModal.classList.remove('hidden');
+                adminPinInput.focus();
+            } else {
+                adminPinModal.classList.add('hidden');
+                adminPinInput.value = '';
+            }
+        };
+
+        btnSubmitPin.addEventListener('click', () => {
+            const pin = adminPinInput.value;
+            if (pin === ADMIN_PIN) {
+                toggleAdminModal(false);
+                showScreen('admin');
+                showToast("Verifikasi Admin berhasil. Selamat datang di Dashboard!", "success");
+            } else {
+                showToast("Kode PIN yang dimasukkan salah.", "error");
+            }
+        });
+
+        adminPinInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                btnSubmitPin.click();
+            }
+        });
+
+        // Submit Form Handler
+        mkksForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (!currentUser) {
+                showToast("Menghubungkan ke database aman. Silakan coba sesaat lagi.", "warning");
+                return;
+            }
+
+            // Disable submit button during processing
+            btnSubmitForm.disabled = true;
+            btnSubmitForm.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> <span>Mengirim...</span>`;
+
+            const headmasterName = document.getElementById('headmasterName').value.trim();
+            const headmasterNip = document.getElementById('headmasterNip').value.trim();
+            const schoolName = document.getElementById('schoolName').value.trim();
+            const schoolDistrict = document.getElementById('schoolDistrict').value;
+
+            // Strict Rules Collection insertion
+            const submissionsCollection = collection(db, 'artifacts', appId, 'public', 'data', 'submissions');
+
+            try {
+                await addDoc(submissionsCollection, {
+                    headmasterName,
+                    headmasterNip,
+                    schoolName,
+                    schoolDistrict,
+                    timestamp: { seconds: Math.floor(Date.now() / 1000) }, // fallback portable timestamp
+                    submittedBy: currentUser.uid
+                });
+
+                showToast(`Form atas nama ${headmasterName} berhasil dikirim!`, "success");
+                
+                // Clear Form
+                mkksForm.reset();
+            } catch (error) {
+                console.error("Submission insertion error: ", error);
+                showToast("Gagal menyimpan form. Periksa koneksi internet Anda.", "error");
+            } finally {
+                btnSubmitForm.disabled = false;
+                btnSubmitForm.innerHTML = `<i class="fa-solid fa-paper-plane"></i> <span>Kirim Form Isian</span>`;
+            }
+        });
+
+        // Update Admin Dashboard Stats & Tables
+        function updateAdminDashboard() {
+            // Stats Counts
+            const total = submissionsList.length;
+            const bacan = submissionsList.filter(s => s.schoolDistrict === 'Bacan').length;
+            const bacanSelatan = submissionsList.filter(s => s.schoolDistrict === 'Bacan Selatan').length;
+
+            statTotal.textContent = total;
+            statBacan.textContent = bacan;
+            statBacanSelatan.textContent = bacanSelatan;
+
+            renderTable(submissionsList);
+        }
+
+        // Render Table based on search query
+        function renderTable(dataToRender) {
+            adminTableBody.innerHTML = '';
+            
+            // Search filter query
+            const query = adminSearch.value.toLowerCase().trim();
+            const filteredData = dataToRender.filter(item => {
+                return (
+                    (item.headmasterName && item.headmasterName.toLowerCase().includes(query)) ||
+                    (item.headmasterNip && item.headmasterNip.toLowerCase().includes(query)) ||
+                    (item.schoolName && item.schoolName.toLowerCase().includes(query)) ||
+                    (item.schoolDistrict && item.schoolDistrict.toLowerCase().includes(query))
+                );
+            });
+
+            if (filteredData.length === 0) {
+                adminTableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="text-center py-12 text-slate-400">
+                            <div class="flex flex-col items-center justify-center space-y-2">
+                                <i class="fa-solid fa-folder-open text-3xl"></i>
+                                <span>Tidak ada data pengisian yang cocok.</span>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            filteredData.forEach((item, index) => {
+                const date = item.timestamp && item.timestamp.seconds 
+                    ? new Date(item.timestamp.seconds * 1000).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })
+                    : '-';
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50/50 transition";
+                tr.innerHTML = `
+                    <td class="px-6 py-4 font-semibold text-slate-500">${index + 1}</td>
+                    <td class="px-6 py-4">
+                        <span class="block font-bold text-slate-800">${escapeHtml(item.headmasterName)}</span>
+                        <span class="text-xs text-slate-400 font-medium">NIP. ${escapeHtml(item.headmasterNip)}</span>
+                    </td>
+                    <td class="px-6 py-4 font-semibold text-slate-700">${escapeHtml(item.schoolName)}</td>
+                    <td class="px-6 py-4">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${item.schoolDistrict === 'Bacan' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-blue-50 text-blue-700 border border-blue-200'}">
+                            ${escapeHtml(item.schoolDistrict)}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-xs text-slate-400 font-medium">${date}</td>
+                    <td class="px-6 py-4 text-right">
+                        <button class="text-rose-600 hover:text-rose-800 p-2 rounded-lg hover:bg-rose-50 transition btn-delete" data-id="${item.id}">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+
+                // Add delete listener natively
+                tr.querySelector('.btn-delete').addEventListener('click', () => {
+                    deleteSubmission(item.id, item.headmasterName);
+                });
+
+                adminTableBody.appendChild(tr);
+            });
+        }
+
+        // Live search listener
+        adminSearch.addEventListener('input', () => {
+            renderTable(submissionsList);
+        });
+
+        // Delete Handler
+        async function deleteSubmission(id, name) {
+            // Custom simplified confirm modal since alert/confirm are not allowed
+            const confirmation = document.createElement('div');
+            confirmation.className = "fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4";
+            confirmation.innerHTML = `
+                <div class="bg-white rounded-2xl shadow-2xl border border-slate-100 max-w-sm w-full p-6">
+                    <h3 class="text-lg font-bold text-slate-800 mb-2">Hapus Data?</h3>
+                    <p class="text-sm text-slate-500 mb-6">Apakah Anda yakin ingin menghapus data form dari <strong>${escapeHtml(name)}</strong>? Tindakan ini tidak dapat dibatalkan.</p>
+                    <div class="flex justify-end gap-3">
+                        <button class="px-4 py-2 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition" id="cancelDeleteBtn">Batal</button>
+                        <button class="px-4 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition shadow" id="confirmDeleteBtn">Hapus</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(confirmation);
+
+            confirmation.querySelector('#cancelDeleteBtn').addEventListener('click', () => {
+                confirmation.remove();
+            });
+
+            confirmation.querySelector('#confirmDeleteBtn').addEventListener('click', async () => {
+                confirmation.remove();
+                try {
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'submissions', id);
+                    await deleteDoc(docRef);
+                    showToast(`Data form ${name} telah dihapus.`, "warning");
+                } catch(err) {
+                    console.error("Delete failed: ", err);
+                    showToast("Gagal menghapus data dari server.", "error");
+                }
+            });
+        }
+
+        // Escape HTML helper to prevent security vulnerabilities
+        function escapeHtml(text) {
+            if (!text) return '';
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // Download Data as CSV
+        btnExportCsv.addEventListener('click', () => {
+            if (submissionsList.length === 0) {
+                showToast("Tidak ada data pengisian untuk diekspor ke CSV.", "warning");
+                return;
+            }
+
+            // Define CSV headers
+            let csvContent = "No,Nama Kepala Sekolah,NIP,Nama Sekolah,Kecamatan,Waktu Pengisian\n";
+
+            submissionsList.forEach((item, index) => {
+                const date = item.timestamp && item.timestamp.seconds 
+                    ? new Date(item.timestamp.seconds * 1000).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })
+                    : '-';
+
+                // Escape double quotes inside data
+                const escapedName = `"${(item.headmasterName || '').replace(/"/g, '""')}"`;
+                const escapedNip = `"${(item.headmasterNip || '').replace(/"/g, '""')}"`;
+                const escapedSchool = `"${(item.schoolName || '').replace(/"/g, '""')}"`;
+                const escapedDistrict = `"${(item.schoolDistrict || '').replace(/"/g, '""')}"`;
+                const escapedDate = `"${date.replace(/"/g, '""')}"`;
+
+                csvContent += `${index + 1},${escapedName},${escapedNip},${escapedSchool},${escapedDistrict},${escapedDate}\n`;
+            });
+
+            // Trigger safe browser download
+            try {
+                const blob = new Blob([new Uint8Array([0xEF, 0xBB, 0xBF]), csvContent], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement("a");
+                const url = URL.createObjectURL(blob);
+                link.setAttribute("href", url);
+                link.setAttribute("download", `Data_Form_MKKS_Bacan_BacanSelatan_${new Date().toISOString().slice(0,10)}.csv`);
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                showToast("Data CSV berhasil didownload!", "success");
+            } catch (err) {
+                console.error("CSV Download error:", err);
+                showToast("Gagal melakukan unduhan file CSV.", "error");
+            }
+        });
+
+        // Initialization Trigger on load
+        window.onload = function() {
+            // First run auth
+            handleAuthentication();
+            
+            // Set initial screen (to pick role)
+            showScreen(null);
+        };
+
+    </script>
+</body>
+</html>
